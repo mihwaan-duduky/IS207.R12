@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tài khoản · Sân Nhà</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="vendor/qrcode.js" defer>
+</script>
+<script src="api.js" defer>
+</script>
+<script src="app.js?v=3" defer>
+</script>
+<script src="payment.js" defer>
+</script>
+<script src="pages.js" defer>
+</script>
+</head>
+<body data-view="account">
+<a class="skip" href="#main">Đến nội dung</a>
+<div id="navbar">
+</div>
+<main id="main" class="container">
+<header class="page-head">
+<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+<h1>Tài khoản</h1>
+<p>Thông tin cá nhân và bảo mật tài khoản.</p>
+</header>
+<div id="account-info" class="business-section" aria-live="polite">
+</div>
+<form id="profile-form" class="form-stack">
+<label>Họ và tên<input name="fullName" type="text" maxlength="80" required>
+</label>
+<label>Số điện thoại<input name="phone" type="tel" pattern="[0-9+ ()-]{9,16}" required>
+</label>
+<button class="primary" type="submit">Lưu thông tin</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<section class="business-section">
+<h2>Đổi mật khẩu</h2>
+<form id="password-form" class="form-stack">
+<label>Mật khẩu hiện tại<input name="currentPassword" type="password" autocomplete="current-password" required>
+</label>
+<label>Mật khẩu mới<input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+</label>
+<button class="primary" type="submit">Cập nhật mật khẩu</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+</section>
+<button id="logout-button" class="text-button">Đăng xuất</button>
+</main>
+<footer class="site-footer">
+<div class="container footer-inner">
+<b>Sân Nhà</b>
+<nav aria-label="Liên kết cuối trang">
+<a href="booking.html">Đặt sân</a>
+<a href="history.html">Lịch sử giao dịch</a>
+<a href="contact.html">Liên hệ</a>
+</nav>
+<p>Sân cầu lông trong nhà</p>
+</div>
+</footer>
+<div id="toast" role="status" aria-live="polite">
+</div>
+</body>
+</html>
