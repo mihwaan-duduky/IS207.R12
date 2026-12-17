@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dịch vụ & đơn hàng · Sân Nhà</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="vendor/qrcode.js" defer>
+</script>
+<script src="api.js" defer>
+</script>
+<script src="app.js?v=3" defer>
+</script>
+<script src="payment.js" defer>
+</script>
+<script src="pages.js" defer>
+</script>
+</head>
+<body data-view="order">
+<a class="skip" href="#main">Đến nội dung</a>
+<div id="navbar">
+</div>
+<main id="main" class="container">
+<header class="page-head">
+<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+<h1>Dịch vụ & đơn hàng</h1>
+<p>Nước uống, đồ ăn và dụng cụ cho buổi chơi của bạn.</p>
+</header>
+<div class="content-grid">
+<section>
+<div class="section-actions">
+<label>Tìm dịch vụ<input id="product-search" type="search" placeholder="Nhập tên sản phẩm">
+</label>
+<label>Loại<select id="product-type">
+<option value="">Tất cả</option>
+<option value="food">Đồ ăn, nước uống</option>
+<option value="rental">Dụng cụ cho thuê</option>
+<option value="sale">Dụng cụ bán</option>
+</select>
+</label>
+</div>
+<div id="product-list" class="services business-section" aria-live="polite">
+</div>
+</section>
+<aside class="summary">
+<h2>Đơn hàng</h2>
+<form id="order-form" class="form-stack">
+<div id="cart-lines">
+</div>
+<p class="total">
+<span>Tổng tiền</span>
+<strong id="cart-total">0 ₫</strong>
+</p>
+<label>Gắn với lịch đặt sân<select name="bookingId" id="order-booking">
+<option value="">Nhận tại quầy</option>
+</select>
+</label>
+<label>Ghi chú<textarea name="note" maxlength="500">
+</textarea>
+</label>
+<button class="primary" type="submit">Tạo đơn hàng</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+</aside>
+</div>
+<section class="business-section">
+<h2>Đơn hàng của bạn</h2>
+<div id="order-list" aria-live="polite">
+</div>
+</section>
+<section class="business-section" id="order-payment" hidden>
+<h2>Thanh toán đơn hàng</h2>
+<div id="order-qr">
+</div>
+<p id="order-transfer">
+</p>
+<button class="primary" id="order-check">Kiểm tra thanh toán</button>
+<p class="error" id="order-error" role="alert">
+</p>
+</section>
+</main>
+<footer class="site-footer">
+<div class="container footer-inner">
+<b>Sân Nhà</b>
+<nav aria-label="Liên kết cuối trang">
+<a href="booking.html">Đặt sân</a>
+<a href="history.html">Lịch sử giao dịch</a>
+<a href="contact.html">Liên hệ</a>
+</nav>
+<p>Sân cầu lông trong nhà</p>
+</div>
+</footer>
+<div id="toast" role="status" aria-live="polite">
+</div>
+</body>
+</html>

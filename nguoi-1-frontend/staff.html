@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý tại quầy · Sân Nhà</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="vendor/qrcode.js" defer>
+</script>
+<script src="api.js" defer>
+</script>
+<script src="app.js?v=3" defer>
+</script>
+<script src="payment.js" defer>
+</script>
+<script src="pages.js" defer>
+</script>
+</head>
+<body data-view="staff">
+<a class="skip" href="#main">Đến nội dung</a>
+<div id="navbar">
+</div>
+<main id="main" class="container">
+<header class="page-head">
+<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+<h1>Quản lý tại quầy</h1>
+<p>Đặt sân, dịch vụ, kho và báo cáo dành cho tài khoản nhân viên.</p>
+</header>
+<p id="staff-access" role="status">Đang kiểm tra quyền truy cập…</p>
+<section id="staff-content" hidden>
+<nav class="staff-tabs" aria-label="Nghiệp vụ tại quầy">
+<a href="#bookings">Lịch sân</a>
+<a href="#walkin">Đặt tại quầy</a>
+<a href="#services">Dịch vụ & quyết toán</a>
+<a href="#returns">Trả dụng cụ</a>
+<a href="#sales">Bán dụng cụ</a>
+<a href="#stock">Nhập kho</a>
+<a href="#revenue">Doanh thu</a>
+<a href="#complaints">Phản ánh</a>
+</nav>
+<div id="staff-result" role="status">
+</div>
+<section data-staff="bookings">
+<h2>Lịch đặt sân</h2>
+<form id="staff-bookings-filter" class="form-stack">
+<label>Ngày xem<input name="day" type="date"  required>
+</label>
+<button class="primary" type="submit">Xem lịch</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<div id="staff-bookings" class="business-section">
+</div>
+</section>
+<section data-staff="walkin" hidden>
+<h2>Đặt sân tại quầy</h2>
+<form id="walkin-form" class="form-stack">
+<label>Tên khách<input name="customerName" type="text" maxlength="80" required>
+</label>
+<label>Số điện thoại<input name="phone" type="tel" pattern="[0-9+ ()-]{9,16}" required>
+</label>
+<label>Ngày chơi<input name="day" type="date"  required>
+</label>
+<label>Giờ vào<input name="startTime" type="time"  required>
+</label>
+<label>Giờ trả<input name="endTime" type="time"  required>
+</label>
+<button type="button" id="walkin-search" class="text-button">Kiểm tra sân trống</button>
+<label>Sân<select name="courtId" id="walkin-court" required>
+<option value="">Chọn ngày giờ rồi kiểm tra sân</option>
+</select>
+</label>
+<label>Hình thức<select name="arrival">
+<option value="now">Nhận sân ngay</option>
+<option value="reservation">Đặt trước</option>
+</select>
+</label>
+<button class="primary" type="submit">Tạo lịch tại quầy</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+</section>
+<section data-staff="services" hidden>
+<h2>Dịch vụ & quyết toán</h2>
+<form id="settlement-find" class="form-stack">
+<label>Mã đặt sân<input name="bookingId" type="text"  required>
+</label>
+<button class="primary" type="submit">Xem chi tiết</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<div id="settlement-detail" class="business-section">
+</div>
+<form id="staff-service-form" class="form-stack">
+<label>Mã đặt sân<input name="bookingId" type="text"  required>
+</label>
+<label>Dịch vụ<select name="serviceId" id="staff-service-id" required>
+</select>
+</label>
+<label>Số lượng<input name="quantity" type="number" min="1" max="999" step="1" required>
+</label>
+<button class="primary" type="submit">Thêm dịch vụ</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<section class="business-section">
+<h3>Quyết toán tại quầy</h3>
+<form id="settlement-form" class="form-stack">
+<label>Mã đặt sân<input name="bookingId" type="text"  required>
+</label>
+<label>Hình thức thanh toán<select name="paymentMethod">
+<option value="cash">Tiền mặt</option>
+<option value="transfer">Chuyển khoản</option>
+</select>
+</label>
+<div id="settlement-preview">
+</div>
+<button type="button" id="settlement-quote" class="text-button">Tính tiền trước khi thu</button>
+<label class="check">
+<input name="confirmed" type="checkbox" required> Đã kiểm tra số tiền khách thanh toán</label>
+<button class="primary" type="submit">Hoàn tất quyết toán</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+</section>
+</section>
+<section data-staff="returns" hidden>
+<h2>Dụng cụ đang cho thuê</h2>
+<div id="rental-list" class="business-section">
+</div>
+<form id="return-form" class="form-stack">
+<label>Mã phiếu thuê<input name="rentalId" type="text"  required>
+</label>
+<label>Số lượng trả<input name="quantity" type="number" min="1" step="1" required>
+</label>
+<label>Tình trạng<select name="condition">
+<option value="good">Bình thường</option>
+<option value="damaged">Hư hỏng, cần kiểm tra</option>
+</select>
+</label>
+<label>Ghi chú<textarea name="note" maxlength="500">
+</textarea>
+</label>
+<button class="primary" type="submit">Ghi nhận trả dụng cụ</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+</section>
+<section data-staff="sales" hidden>
+<h2>Bán dụng cụ</h2>
+<form id="sale-form" class="form-stack">
+<label>Tên khách<input name="customerName" type="text" maxlength="80" required>
+</label>
+<label>Sản phẩm<select name="productId" id="sale-product" required>
+</select>
+</label>
+<label>Số lượng<input name="quantity" type="number" min="1" step="1" required>
+</label>
+<label>Thanh toán<select name="paymentMethod">
+<option value="cash">Tiền mặt</option>
+<option value="transfer">Chuyển khoản</option>
+</select>
+</label>
+<button class="primary" type="submit">Tạo hóa đơn bán hàng</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<div id="sale-detail" class="business-section">
+</div>
+</section>
+<section data-staff="stock" hidden>
+<h2>Nhập kho</h2>
+<form id="stock-form" class="form-stack">
+<label>Nhà cung cấp<input name="supplier" type="text" maxlength="150" required>
+</label>
+<label>Số chứng từ<input name="reference" type="text" maxlength="100" required>
+</label>
+<label>Mặt hàng<select name="productId" id="stock-product" required>
+</select>
+</label>
+<label>Số lượng nhập<input name="quantity" type="number" min="1" step="1" required>
+</label>
+<label>Đơn giá nhập (₫)<input name="unitCost" type="number" min="0" step="1" required>
+</label>
+<button class="primary" type="submit">Lưu phiếu nhập</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<section class="business-section">
+<h2>Tồn kho hiện tại</h2>
+<div id="inventory-list">
+</div>
+</section>
+</section>
+<section data-staff="revenue" hidden>
+<h2>Báo cáo doanh thu</h2>
+<form id="revenue-form" class="form-stack">
+<div class="form-row">
+<label>Từ ngày<input name="from" type="date"  required>
+</label>
+<label>Đến ngày<input name="to" type="date"  required>
+</label>
+</div>
+<button class="primary" type="submit">Xem báo cáo</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<div id="revenue-report" class="business-section">
+</div>
+<button type="button" class="text-button" id="print-report" disabled>In báo cáo</button>
+</section>
+<section data-staff="complaints" hidden>
+<h2>Phản ánh khách hàng</h2>
+<div id="staff-complaints" class="business-section">
+</div>
+<form id="reply-form" class="form-stack">
+<label>Mã phản ánh<input name="id" type="text"  required>
+</label>
+<label>Phản hồi<textarea name="reply" required maxlength="5000">
+</textarea>
+</label>
+<label>Trạng thái<select name="status">
+<option value="processing">Đang xử lý</option>
+<option value="resolved">Đã giải quyết</option>
+</select>
+</label>
+<button class="primary" type="submit">Gửi phản hồi</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+</section>
+</section>
+</main>
+<footer class="site-footer">
+<div class="container footer-inner">
+<b>Sân Nhà</b>
+<nav aria-label="Liên kết cuối trang">
+<a href="booking.html">Đặt sân</a>
+<a href="history.html">Lịch sử giao dịch</a>
+<a href="contact.html">Liên hệ</a>
+</nav>
+<p>Sân cầu lông trong nhà</p>
+</div>
+</footer>
+<div id="toast" role="status" aria-live="polite">
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thành viên Sân Nhà · Sân Nhà</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="vendor/qrcode.js" defer>
+</script>
+<script src="api.js" defer>
+</script>
+<script src="app.js?v=3" defer>
+</script>
+<script src="payment.js" defer>
+</script>
+<script src="pages.js" defer>
+</script>
+</head>
+<body data-view="membership">
+<a class="skip" href="#main">Đến nội dung</a>
+<div id="navbar">
+</div>
+<main id="main" class="container">
+<header class="page-head">
+<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+<h1>Thành viên Sân Nhà</h1>
+<p>Chọn gói hội viên phù hợp với lịch chơi. Quyền lợi áp dụng sau khi thanh toán được xác nhận.</p>
+</header>
+<div class="section-actions">
+<label>Kỳ hạn<select id="membership-period">
+<option value="month">Theo tháng</option>
+<option value="quarter">Theo quý</option>
+</select>
+</label>
+</div>
+<section class="business-section">
+<h2>Gói hiện tại</h2>
+<div id="current-membership" aria-live="polite">
+</div>
+</section>
+<div id="membership-plans" class="plan-grid" aria-live="polite">
+</div>
+<section id="membership-payment" class="business-section" hidden>
+<h2>Thanh toán gói hội viên</h2>
+<div id="membership-qr">
+</div>
+<p id="membership-transfer">
+</p>
+<button class="primary" id="membership-check">Kiểm tra thanh toán</button>
+<p class="error" id="membership-error" role="alert">
+</p>
+</section>
+</main>
+<footer class="site-footer">
+<div class="container footer-inner">
+<b>Sân Nhà</b>
+<nav aria-label="Liên kết cuối trang">
+<a href="booking.html">Đặt sân</a>
+<a href="history.html">Lịch sử giao dịch</a>
+<a href="contact.html">Liên hệ</a>
+</nav>
+<p>Sân cầu lông trong nhà</p>
+</div>
+</footer>
+<div id="toast" role="status" aria-live="polite">
+</div>
+</body>
+</html>
