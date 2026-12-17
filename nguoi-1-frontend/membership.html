@@ -1,68 +1,141 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Thành viên Sân Nhà · Sân Nhà</title>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="vendor/qrcode.js" defer>
-</script>
-<script src="api.js" defer>
-</script>
-<script src="app.js?v=3" defer>
-</script>
-<script src="payment.js" defer>
-</script>
-<script src="pages.js" defer>
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thành viên Sân Nhà · Sân Nhà</title>
+
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="membership.css">
+
+  <script src="vendor/qrcode.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="payment.js" defer></script>
+  <script src="pages.js" defer></script>
+  <script src="membership.js" defer></script>
 </head>
 <body data-view="membership">
-<a class="skip" href="#main">Đến nội dung</a>
-<div id="navbar">
-</div>
-<main id="main" class="container">
-<header class="page-head">
-<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
-<h1>Thành viên Sân Nhà</h1>
-<p>Chọn gói hội viên phù hợp với lịch chơi. Quyền lợi áp dụng sau khi thanh toán được xác nhận.</p>
-</header>
-<div class="section-actions">
-<label>Kỳ hạn<select id="membership-period">
-<option value="month">Theo tháng</option>
-<option value="quarter">Theo quý</option>
-</select>
-</label>
-</div>
-<section class="business-section">
-<h2>Gói hiện tại</h2>
-<div id="current-membership" aria-live="polite">
-</div>
-</section>
-<div id="membership-plans" class="plan-grid" aria-live="polite">
-</div>
-<section id="membership-payment" class="business-section" hidden>
-<h2>Thanh toán gói hội viên</h2>
-<div id="membership-qr">
-</div>
-<p id="membership-transfer">
-</p>
-<button class="primary" id="membership-check">Kiểm tra thanh toán</button>
-<p class="error" id="membership-error" role="alert">
-</p>
-</section>
-</main>
-<footer class="site-footer">
-<div class="container footer-inner">
-<b>Sân Nhà</b>
-<nav aria-label="Liên kết cuối trang">
-<a href="booking.html">Đặt sân</a>
-<a href="history.html">Lịch sử giao dịch</a>
-<a href="contact.html">Liên hệ</a>
-</nav>
-<p>Sân cầu lông trong nhà</p>
-</div>
-</footer>
-<div id="toast" role="status" aria-live="polite">
-</div>
+  <a class="skip" href="#main">Đến nội dung</a>
+
+  <div id="navbar"></div>
+
+  <main id="main" class="container membership-page">
+
+    <!-- PAGE HEADER -->
+    <header class="page-head">
+      <p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+      <h1>Thành viên Sân Nhà</h1>
+      <p>Chọn gói hội viên phù hợp với lịch chơi. Ưu đãi giảm giá sân và miễn cọc được áp dụng ngay sau khi thanh toán xác nhận.</p>
+    </header>
+
+    <!-- CHÚ THÍCH QUYỀN LỢI (Kiểu hàng ngang chấm tròn giống Đặt sân / Lịch sử) -->
+    <section class="membership-benefits" aria-label="Quyền lợi hội viên nổi bật">
+      <div class="benefit-item">
+        <span class="dot dot-available" aria-hidden="true"></span>
+        <strong>Giảm giá giờ chơi</strong>
+        <span>— Áp dụng trực tiếp khi đặt sân</span>
+      </div>
+      <div class="benefit-item">
+        <span class="dot dot-holding" aria-hidden="true"></span>
+        <strong>Miễn tiền cọc</strong>
+        <span>— Giữ sân không cần chuyển trước (gói Bạc trở lên)</span>
+      </div>
+      <div class="benefit-item">
+        <span class="dot dot-disabled" aria-hidden="true"></span>
+        <strong>Gia hạn linh hoạt</strong>
+        <span>— Theo tháng hoặc theo quý</span>
+      </div>
+    </section>
+
+    <!-- CỘT TRÁI: BỘ LỌC KỲ HẠN -->
+    <div class="section-actions membership-toolbar">
+      <label for="membership-period">
+        Kỳ hạn đăng ký
+        <select id="membership-period">
+          <option value="month">Theo tháng (30 ngày)</option>
+          <option value="quarter">Theo quý (90 ngày · tiết kiệm 15%)</option>
+        </select>
+      </label>
+
+      <p class="subtle membership-period-note">
+        Thanh toán qua mã QR. Gói tự kích hoạt sau khi hệ thống xác nhận giao dịch.
+      </p>
+    </div>
+
+    <!-- CỘT PHẢI: GÓI HIỆN TẠI (Sticky như .summary) -->
+    <aside class="business-section membership-sidebar" aria-labelledby="current-membership-heading">
+      <h2 id="current-membership-heading">Gói hiện tại</h2>
+      <div id="current-membership" aria-live="polite">
+        <p class="subtle">Đang kiểm tra trạng thái hội viên...</p>
+      </div>
+    </aside>
+
+    <!-- CỘT TRÁI: DANH SÁCH GÓI HỘI VIÊN -->
+    <section class="membership-plans-wrap" aria-labelledby="plans-heading">
+      <div class="section-title">
+        <div>
+          <h2 id="plans-heading">Chọn gói hội viên</h2>
+          <p class="subtle">So sánh quyền lợi giảm giá, miễn cọc và ưu tiên đặt khung giờ cao điểm.</p>
+        </div>
+      </div>
+
+      <div id="membership-plans" class="plan-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- KHU VỰC THANH TOÁN QR (Ẩn cho tới khi bấm chọn gói) -->
+    <section id="membership-payment" class="business-section membership-payment" hidden>
+      <div class="section-title membership-payment-head">
+        <div>
+          <p class="eyebrow">THANH TOÁN CHUYỂN KHOẢN</p>
+          <h2>Thanh toán gói hội viên</h2>
+          <p class="subtle" id="membership-selected-summary">Vui lòng quét mã QR hoặc chuyển khoản đúng nội dung bên dưới.</p>
+        </div>
+
+        <button type="button" class="text-button" id="membership-cancel-pay">Đóng</button>
+      </div>
+
+      <div class="membership-payment-body">
+        <div class="membership-qr-col">
+          <div id="membership-qr" aria-label="Mã QR thanh toán"></div>
+          <p class="subtle membership-qr-caption">Hỗ trợ mọi ứng dụng ngân hàng (VietQR)</p>
+        </div>
+
+        <div class="membership-transfer-col">
+          <div class="membership-timer-row">
+            <span class="subtle">Thời gian giữ mã</span>
+            <strong class="timer" id="membership-timer">15:00</strong>
+          </div>
+
+          <p id="membership-transfer"></p>
+
+          <dl class="membership-pay-details" id="membership-pay-details"></dl>
+
+          <div class="membership-pay-actions">
+            <button class="primary" type="button" id="membership-check">Kiểm tra thanh toán</button>
+            <button class="text-button" type="button" id="membership-copy-content">Sao chép nội dung CK</button>
+          </div>
+
+          <p class="error" id="membership-error" role="alert"></p>
+          <p role="status" id="membership-result" data-result></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <b>Sân Nhà</b>
+      <nav aria-label="Liên kết cuối trang">
+        <a href="booking.html">Đặt sân</a>
+        <a href="history.html">Lịch sử giao dịch</a>
+        <a href="contact.html">Liên hệ</a>
+      </nav>
+      <p>Sân cầu lông trong nhà</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

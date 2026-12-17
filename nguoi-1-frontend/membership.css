@@ -1,0 +1,610 @@
+/* ==========================================================================
+   membership.css - Bố cục banner căn giữa + 3 gói chồng lên banner (giữa nổi bật)
+   Giữ nguyên màu sắc, font Barlow và kiểu dáng phẳng của style.css
+   ========================================================================== */
+
+body[data-view="membership"] .membership-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-top: 24px;
+}
+
+/* ==========================================================================
+   1. HERO BANNER (Thu gọn khung, ẩn eyebrow, căn giữa và giãn chữ tiêu đề)
+   ========================================================================== */
+body[data-view="membership"] .page-head {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 28px 92px;
+  margin-bottom: 0;
+  border-bottom: 0;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 4px;
+}
+
+body[data-view="membership"] .page-head .eyebrow {
+  display: none;
+}
+
+body[data-view="membership"] .page-head h1 {
+  font-size: clamp(30px, 3.8vw, 44px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em; /* Bù khoảng trống bên phải của letter-spacing để chữ nằm đúng tâm */
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  margin: 0 auto 12px;
+}
+
+body[data-view="membership"] .page-head p:last-child {
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #d5e0d9;
+  max-width: 580px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* ==========================================================================
+   2. LƯỚI 3 GÓI HỘI VIÊN (Đè lên đáy banner, thẻ giữa cao & nổi bật nhất)
+   ========================================================================== */
+.membership-plans-wrap {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  z-index: 2;
+  margin-top: -76px;
+  padding: 0 24px;
+}
+
+/* Ẩn tiêu đề phụ phía trên 3 thẻ để giữ bố cục thoáng giống mẫu */
+.membership-plans-wrap > .section-title {
+  display: none;
+}
+
+body[data-view="membership"] #membership-plans.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: end;
+}
+
+body[data-view="membership"] #membership-plans .plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 390px;
+  padding: 30px 26px 26px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  transition: border-color 0.15s ease;
+}
+
+body[data-view="membership"] #membership-plans .plan:hover {
+  border-color: var(--accent);
+}
+
+/* Thẻ đang sử dụng */
+body[data-view="membership"] #membership-plans .plan.is-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Thẻ GIỮA: Cao hơn và nhấn màu theo --accent của hệ thống */
+body[data-view="membership"] #membership-plans .plan:nth-child(2) {
+  min-height: 430px;
+  padding-top: 38px;
+  border-color: var(--accent);
+  background: var(--navy);
+  color: #fff;
+}
+
+html[data-theme="dark"] body[data-view="membership"] #membership-plans .plan:nth-child(2) {
+  background: var(--light);
+  border-color: var(--accent);
+}
+
+/* Nhãn "PHỔ BIẾN NHẤT" đặt gọn trên mép trên của thẻ giữa */
+body[data-view="membership"] #membership-plans .plan:nth-child(2)::before {
+  content: "PHỔ BIẾN NHẤT";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--surface);
+}
+
+/* Phân cấp thông tin bên trong từng thẻ */
+body[data-view="membership"] #membership-plans .plan-tier {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) .plan-tier {
+  color: #c7d8ca;
+}
+
+body[data-view="membership"] #membership-plans .plan h3 {
+  font-size: 23px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 0;
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) h3 {
+  color: #fff;
+}
+
+body[data-view="membership"] #membership-plans .plan-price {
+  margin: 14px 0 2px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) .plan-price {
+  color: #fff;
+}
+
+html[data-theme="dark"] body[data-view="membership"] #membership-plans .plan:nth-child(2) .plan-price {
+  color: var(--accent);
+}
+
+body[data-view="membership"] #membership-plans .plan-period {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) .plan-period {
+  color: #d5e0d9;
+}
+
+/* Nhãn ưu đãi giảm giá / miễn cọc */
+.plan-perk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.perk-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 2px;
+  color: var(--green);
+  background: var(--light);
+}
+
+.perk-tag.no-deposit {
+  color: var(--amber);
+  background: var(--amberbg);
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) .perk-tag {
+  color: #edf4ee;
+  background: #ffffff1f;
+  border: 1px solid #ffffff30;
+}
+
+/* Danh sách quyền lợi */
+body[data-view="membership"] #membership-plans .plan ul {
+  flex: 1;
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) ul {
+  border-top-color: #ffffff29;
+  color: #e4ede7;
+}
+
+body[data-view="membership"] #membership-plans .plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+body[data-view="membership"] #membership-plans .plan li::before {
+  content: "✓";
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) li::before {
+  color: #a7cebd;
+}
+
+/* Nút bấm căn đáy */
+body[data-view="membership"] #membership-plans .plan button {
+  width: 100%;
+  margin-top: auto;
+  min-height: 44px;
+  border-radius: 3px;
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) button.primary {
+  background: #fff;
+  border-color: #fff;
+  color: var(--navy);
+}
+
+body[data-view="membership"] #membership-plans .plan:nth-child(2) button.primary:hover {
+  background: #edf4ee;
+}
+
+html[data-theme="dark"] body[data-view="membership"] #membership-plans .plan:nth-child(2) button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #161c1d;
+}
+
+/* ==========================================================================
+   3. THANH CHỌN KỲ HẠN (Đặt ngay dưới 3 thẻ gói)
+   ========================================================================== */
+body[data-view="membership"] .membership-toolbar {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 32px 0 0;
+  padding: 22px 0;
+  border-block: 1px solid var(--line);
+}
+
+body[data-view="membership"] .membership-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+body[data-view="membership"] .membership-toolbar select {
+  width: auto;
+  min-width: 240px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.membership-period-note {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   4. HÀNG CHÚ THÍCH QUYỀN LỢI (Chấm tròn phẳng)
+   ========================================================================== */
+.membership-benefits {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.benefit-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.benefit-item .dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+}
+
+.benefit-item strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.benefit-item span:last-child {
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   5. GÓI HIỆN TẠI (Trải ngang gọn bên dưới thay vì kẹp cạnh phải)
+   ========================================================================== */
+body[data-view="membership"] .membership-sidebar {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  position: static;
+  margin-top: 28px;
+  padding: 24px 26px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+body[data-view="membership"] .membership-sidebar > h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+body[data-view="membership"] #current-membership {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+body[data-view="membership"] #current-membership strong {
+  color: var(--ink);
+}
+
+.current-plan-status {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+
+.current-plan-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.current-plan-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.current-plan-meta dt {
+  color: var(--muted);
+  grid-row: 1;
+}
+
+.current-plan-meta dd {
+  margin: 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  grid-row: 2;
+}
+
+/* ==========================================================================
+   6. KHU VỰC THANH TOÁN QR
+   ========================================================================== */
+body[data-view="membership"] #membership-payment {
+  grid-column: 1 / -1;
+  grid-row: 6;
+  margin-top: 34px;
+  padding: 30px 0 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.membership-payment-head {
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+.membership-payment-head .eyebrow {
+  margin-bottom: 6px;
+}
+
+.membership-payment-head p.subtle {
+  margin-top: 6px;
+}
+
+.membership-payment-body {
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: 24px 36px;
+  align-items: start;
+}
+
+.membership-qr-col {
+  display: grid;
+  gap: 10px;
+}
+
+body[data-view="membership"] #membership-qr {
+  margin: 0;
+  width: 246px;
+  min-height: 246px;
+  padding: 13px;
+  background: #fff;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+}
+
+body[data-view="membership"] #membership-qr img,
+body[data-view="membership"] #membership-qr canvas {
+  width: 218px;
+  height: 218px;
+  display: block;
+}
+
+.membership-qr-caption {
+  font-size: 13px;
+  text-align: center;
+}
+
+.membership-timer-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.membership-timer-row .timer {
+  margin: 0;
+  font-size: 24px;
+}
+
+body[data-view="membership"] #membership-transfer {
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.membership-pay-details {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 10px 16px;
+  max-width: 560px;
+  margin: 18px 0;
+  padding: 16px 0;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.membership-pay-details dt {
+  color: var(--muted);
+}
+
+.membership-pay-details dd {
+  margin: 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.membership-pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+body[data-view="membership"] #membership-result:not(:empty) {
+  margin-top: 14px;
+  max-width: 560px;
+}
+
+/* ==========================================================================
+   7. RESPONSIVE
+   ========================================================================== */
+@media (max-width: 960px) {
+  .membership-plans-wrap {
+    margin-top: -56px;
+    padding: 0 12px;
+  }
+
+  body[data-view="membership"] #membership-plans.plan-grid {
+    gap: 14px;
+  }
+
+  .current-plan-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .current-plan-meta dt,
+  .current-plan-meta dd {
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-view="membership"] .page-head {
+    padding: 36px 22px 42px;
+  }
+
+  .membership-plans-wrap {
+    margin-top: 24px;
+    padding: 0;
+  }
+
+  body[data-view="membership"] #membership-plans.plan-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  body[data-view="membership"] #membership-plans .plan,
+  body[data-view="membership"] #membership-plans .plan:nth-child(2) {
+    min-height: 0;
+  }
+
+  body[data-view="membership"] .membership-toolbar label {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  body[data-view="membership"] .membership-toolbar select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .membership-payment-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .current-plan-meta {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .membership-pay-details {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .membership-pay-details dd {
+    margin-bottom: 8px;
+  }
+
+  .membership-pay-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

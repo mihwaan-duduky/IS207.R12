@@ -99,68 +99,7 @@
     bind('password-form', async (data, form, result) => {await API.post('/auth/change-password',data); form.reset(); result.textContent = 'Đã đổi mật khẩu.';});
     $('logout-button').onclick = event => action(event.currentTarget, async () => {await API.post('/auth/logout'); location.href = 'login.html';});
   }
-  if (view === 'history') {
-    let bookings = [];
-    const render = () => {
-      const filtered = bookings.filter(b=>!$('history-status').value || b.status === $('history-status').value);
-      $('history-list').innerHTML = table(['Mã lịch','Sân / giờ chơi','Thanh toán','Trạng thái','Thao tác'], filtered.map(b=>[
-        E(b.id), E(b.courtName)+'<br>'+E(App.date(b.start))+' · '+E(App.time(b.start))+'–'+E(App.time(b.end)), M(b.total), state(b.status),
-        (b.status === 'holding' ? '<a href="booking.html">Tiếp tục thanh toán</a>' : '')+
-        (b.status === 'booked' && new Date(b.start).getTime() > Date.now() ? '<button class="text-button" data-reschedule="'+E(b.id)+'">Đổi giờ</button> <button class="text-button" data-cancel="'+E(b.id)+'">Hủy sân</button>' : '')+
-        (['booked','completed'].includes(b.status) ? ' <button class="text-button" data-receipt="'+E(b.id)+'">Biên nhận</button>' : '')
-      ]));
-    };
-    const refresh = () => load('history-list',async()=>{bookings = list(await API.mine()); render();});
-    $('history-status').onchange = render; document.querySelector('[data-reload]').onclick = refresh;
-    $('history-list').onclick = event => {
-      const button = event.target.closest('button'); if (!button) return;
-      action(button, async () => {
-        if (button.dataset.reschedule) {
-          const form = $('reschedule-form'); form.reset(); form.elements.id.value = button.dataset.reschedule; form.elements.day.min = today(); $('reschedule-dialog').showModal();
-        }
-        if (button.dataset.cancel) {
-          const id = button.dataset.cancel, quote = await API.request('/bookings/'+encodeURIComponent(id)+'/cancellation-quote');
-          $('cancel-form').reset(); $('cancel-form').elements.id.value = id;
-          $('cancel-preview').textContent = 'Tiền cọc hoàn / bảo lưu: '+M(quote.refundAmount)+'. '+quote.reason;
-          $('cancel-dialog').showModal();
-        }
-        if (button.dataset.receipt) {
-          const receipt = await API.request('/bookings/'+encodeURIComponent(button.dataset.receipt)+'/receipt'); print(receiptHTML(receipt),'Biên nhận');
-        }
-      });
-    };
-    bind('reschedule-form',async(data,form,result)=>{
-      CourtRules.parseSlot(data.day,data.startTime,data.endTime);
-      const response = await API.post('/bookings/'+encodeURIComponent(data.id)+'/reschedule',{day:data.day,startTime:data.startTime,endTime:data.endTime,requestId:form.dataset.requestId});
-      result.textContent = response.message || 'Đã cập nhật lịch chơi.'; await refresh();
-    });
-    bind('cancel-form',async(data,form,result)=>{
-      if (data.refundMethod === 'bank' && !data.bankDetails.trim()) throw new Error('Nhập tài khoản ngân hàng nhận hoàn.');
-      const response = await API.post('/bookings/'+encodeURIComponent(data.id)+'/cancel',{reason:data.reason,refundMethod:data.refundMethod,bankDetails:data.bankDetails,requestId:form.dataset.requestId});
-      result.textContent = response.message || 'Đã hủy sân. Khoản hoàn đang được xử lý theo chính sách.'; await refresh();
-    });
-    refresh();
-  }
-  if (view === 'membership') {
-    let plans = [];
-    const refreshCurrent = () => load('current-membership',async node => {
-      const current = await API.request('/memberships/mine');
-      node.textContent = current ? current.planName+' · '+stateText(current.status)+' · Hết hạn '+App.date(current.expiresAt) : 'Bạn chưa có gói hội viên đang hoạt động.';
-    });
-    const render = () => {
-      const period = $('membership-period').value;
-      $('membership-plans').innerHTML = plans.map(plan=>'<article class="plan"><h2>'+E(plan.name)+'</h2><p class="plan-price">'+M(plan.prices[period])+' / '+(period==='month'?'tháng':'quý')+'</p><ul>'+plan.benefits.map(item=>'<li>'+E(item)+'</li>').join('')+'</ul><button class="primary" data-plan="'+E(plan.id)+'">Đăng ký '+E(plan.name)+'</button></article>').join('');
-    };
-    $('membership-period').onchange = render;
-    $('membership-plans').onclick = event => {
-      const button = event.target.closest('[data-plan]'); if (!button) return;
-      action(button,async()=>{
-        const transaction = await API.post('/memberships/purchases',{planId:button.dataset.plan,period:$('membership-period').value,requestId:button.dataset.requestId ||= key()});
-        paymentUI('membership',transaction,'/memberships/purchases/'+encodeURIComponent(transaction.id)+'/payment-check',refreshCurrent);
-      });
-    };
-    load('membership-plans',async()=>{plans = list(await API.request('/memberships/plans')); render();}); refreshCurrent();
-  }
+
   if (view === 'order') {
     let products = [], cart = {}, quoteVersion = 0;
     const render = () => {
