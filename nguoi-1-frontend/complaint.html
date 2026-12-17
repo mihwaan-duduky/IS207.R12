@@ -1,80 +1,120 @@
 <!doctype html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Phản ánh & hỗ trợ · Sân Nhà</title>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="vendor/qrcode.js" defer>
-</script>
-<script src="api.js" defer>
-</script>
-<script src="app.js?v=3" defer>
-</script>
-<script src="payment.js" defer>
-</script>
-<script src="pages.js" defer>
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Phản ánh &amp; hỗ trợ · Sân Nhà</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="complaint.css">
+  <script src="api.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="complaint.js" defer></script>
 </head>
 <body data-view="complaint">
-<a class="skip" href="#main">Đến nội dung</a>
-<div id="navbar">
-</div>
-<main id="main" class="container">
-<header class="page-head">
-<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
-<h1>Phản ánh & hỗ trợ</h1>
-<p>Gửi thông tin để nhân viên kiểm tra và trả lời yêu cầu của bạn.</p>
-</header>
-<div class="content-grid">
-<section>
-<form id="complaint-form" class="form-stack">
-<label>Lịch đặt sân liên quan<select name="bookingId" id="complaint-booking">
-<option value="">Vấn đề khác</option>
-</select>
-</label>
-<label>Nhóm vấn đề<select name="category">
-<option value="court">Chất lượng sân</option>
-<option value="service">Dịch vụ</option>
-<option value="payment">Thanh toán</option>
-<option value="other">Vấn đề khác</option>
-</select>
-</label>
-<label>Tiêu đề<input name="subject" type="text" maxlength="150" required>
-</label>
-<label>Nội dung phản ánh<textarea name="message" required minlength="10" maxlength="5000">
-</textarea>
-</label>
-<label>Hình ảnh đính kèm<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-<span class="hint">Tối đa 3 ảnh, mỗi ảnh 5 MB.</span>
-</label>
-<button class="primary" type="submit">Gửi phản ánh</button>
-<p class="error" role="alert" data-error>
-</p>
-<p role="status" data-result>
-</p>
-</form>
-</section>
-<aside class="info-note">Theo dõi phản hồi của nhân viên ở danh sách bên dưới. Không cung cấp mật khẩu hoặc mã OTP trong nội dung.</aside>
-</div>
-<section class="business-section">
-<h2>Phản ánh đã gửi</h2>
-<div id="complaint-list" aria-live="polite">
-</div>
-</section>
-</main>
-<footer class="site-footer">
-<div class="container footer-inner">
-<b>Sân Nhà</b>
-<nav aria-label="Liên kết cuối trang">
-<a href="booking.html">Đặt sân</a>
-<a href="history.html">Lịch sử giao dịch</a>
-<a href="contact.html">Liên hệ</a>
-</nav>
-<p>Sân cầu lông trong nhà</p>
-</div>
-</footer>
-<div id="toast" role="status" aria-live="polite">
-</div>
+  <a class="skip" href="#main">Đến nội dung</a>
+  <div id="navbar"></div>
+
+  <main id="main" class="container complaint-page">
+    <header class="page-head">
+      <p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+      <h1>Báo cáo khiếu nại &amp; hỗ trợ</h1>
+      <p>Gửi thông tin và hình ảnh minh họa để nhân viên kiểm tra, xử lý và phản hồi cho bạn.</p>
+    </header>
+
+    <div class="complaint-layout">
+      <section class="complaint-form-card" aria-labelledby="complaint-form-heading">
+        <p class="eyebrow">GỬI PHẢN ÁNH MỚI</p>
+        <h2 id="complaint-form-heading">Chi tiết sự cố</h2>
+
+        <form id="complaint-form" class="form-stack">
+          <div class="form-row">
+            <label>
+              Lịch đặt sân liên quan
+              <select name="bookingId" id="complaint-booking">
+                <option value="">Vấn đề khác</option>
+              </select>
+            </label>
+            <label>
+              Nhóm vấn đề
+              <select name="category">
+                <option value="court">Chất lượng sân</option>
+                <option value="service">Dịch vụ</option>
+                <option value="payment">Thanh toán</option>
+                <option value="other">Vấn đề khác</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Tiêu đề
+            <input name="subject" type="text" maxlength="150" required placeholder="Tóm tắt ngắn gọn vấn đề bạn gặp phải">
+          </label>
+
+          <label>
+            Nội dung phản ánh
+            <textarea name="message" required minlength="10" maxlength="5000" placeholder="Mô tả chi tiết thời gian, sân số mấy hoặc mã giao dịch liên quan..."></textarea>
+          </label>
+
+          <label>
+            Hình ảnh đính kèm
+            <input name="images" id="complaint-images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            <span class="hint">Tối đa 3 ảnh JPG, PNG hoặc WebP, mỗi ảnh không quá 5 MB.</span>
+          </label>
+
+          <div id="complaint-previews" class="complaint-preview-grid" hidden></div>
+
+          <button class="primary" type="submit">Gửi phản ánh</button>
+          <p class="error" role="alert" data-error></p>
+          <p role="status" data-result></p>
+        </form>
+      </section>
+
+      <aside class="complaint-aside">
+        <h3>Lưu ý khi gửi phản ánh</h3>
+        <ul class="complaint-tips">
+          <li>Chọn đúng lịch đặt sân (nếu có) giúp nhân viên tra cứu nhanh hơn.</li>
+          <li>Không cung cấp mật khẩu, mã OTP hoặc thông tin thẻ ngân hàng trong nội dung.</li>
+          <li>Trạng thái và phản hồi chính thức từ nhân viên sẽ hiển thị bên dưới sau khi tiếp nhận.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <section class="business-section complaint-history-section">
+      <div class="complaint-list-head">
+        <div>
+          <h2>Phản ánh đã gửi</h2>
+          <p class="subtle">Theo dõi tiến độ xử lý và phản hồi từ Sân Nhà.</p>
+        </div>
+        <div class="complaint-list-actions">
+          <label class="complaint-filter-label">
+            <span>Trạng thái</span>
+            <select id="complaint-filter">
+              <option value="">Tất cả</option>
+              <option value="open">Đã tiếp nhận</option>
+              <option value="processing">Đang xử lý</option>
+              <option value="resolved">Đã giải quyết</option>
+            </select>
+          </label>
+          <button type="button" class="text-button" id="complaint-refresh">↻ Làm mới</button>
+        </div>
+      </div>
+
+      <div id="complaint-list" class="complaint-cards" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <b>Sân Nhà</b>
+      <nav aria-label="Liên kết cuối trang">
+        <a href="booking.html">Đặt sân</a>
+        <a href="history.html">Lịch sử giao dịch</a>
+        <a href="contact.html">Liên hệ</a>
+      </nav>
+      <p>Sân cầu lông trong nhà</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

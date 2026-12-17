@@ -100,58 +100,6 @@
     $('logout-button').onclick = event => action(event.currentTarget, async () => {await API.post('/auth/logout'); location.href = 'login.html';});
   }
 
-  if (view === 'order') {
-    let products = [], cart = {}, quoteVersion = 0;
-    const render = () => {
-      const search = $('product-search').value.toLocaleLowerCase('vi'), type = $('product-type').value;
-      $('product-list').innerHTML = products.filter(p=>p.name.toLocaleLowerCase('vi').includes(search)&&(!type||p.type===type)).map(p=>'<div class="service"><div class="grow"><strong>'+E(p.name)+'</strong><p>'+M(p.price)+' · Còn '+E(p.stock)+'</p></div><button class="text-button" data-add="'+E(p.id)+'" '+((cart[p.id]||0)>=p.stock?'disabled':'')+'>Thêm</button></div>').join('') || '<p>Không có sản phẩm phù hợp.</p>';
-      $('cart-lines').innerHTML = Object.entries(cart).filter(([,q])=>q>0).map(([id,q])=>{
-        const p = products.find(p=>p.id===id); return '<div class="service"><span class="grow">'+E(p.name)+' × '+q+'</span><span>'+M(q*p.price)+'</span><button type="button" class="text-button" data-remove="'+E(id)+'" aria-label="Bớt '+E(p.name)+'">Bớt</button></div>';
-      }).join('') || '<p class="empty">Chọn dịch vụ để thêm vào đơn.</p>';
-      $('cart-total').textContent = M(Object.entries(cart).reduce((s,[id,q])=>s+q*products.find(p=>p.id===id).price,0));
-      quoteVersion++;
-    };
-    const refresh = () => load('order-list',async node => {
-      const orders = list(await API.request('/orders/mine'));
-      node.innerHTML = table(['Mã đơn','Ngày tạo','Tổng tiền','Trạng thái',''],orders.map(o=>[E(o.id),App.date(o.createdAt),M(o.total),state(o.status),['pending','pending_payment'].includes(o.status)?'<button class="text-button" data-order-pay="'+E(o.id)+'">Thanh toán</button>':'']));
-    });
-    $('product-search').oninput = render; $('product-type').onchange = render;
-    $('product-list').onclick = event => {const button = event.target.closest('[data-add]'); if (!button) return; const p = products.find(p=>p.id===button.dataset.add); if ((cart[p.id]||0)<p.stock) cart[p.id]=(cart[p.id]||0)+1; render();};
-    $('cart-lines').onclick = event => {const b = event.target.closest('[data-remove]'); if (b) {cart[b.dataset.remove] = Math.max(0,(cart[b.dataset.remove]||0)-1); render();}};
-    bind('order-form',async(data,form,result)=>{
-      const items = Object.entries(cart).filter(([,q])=>q>0).map(([id,quantity])=>({id,quantity}));
-      if (!items.length) throw new Error('Chọn ít nhất một dịch vụ.');
-      const version = quoteVersion;
-      const transaction = await API.post('/orders',{items,bookingId:data.bookingId||null,note:data.note,requestId:form.dataset.requestId});
-      if (quoteVersion === version) cart = {}; render(); result.textContent = 'Đã tạo đơn '+transaction.id+'.'; await refresh();
-      paymentUI('order',transaction,'/orders/'+encodeURIComponent(transaction.id)+'/payment-check',refresh);
-    });
-    $('order-list').onclick = event => {const button = event.target.closest('[data-order-pay]'); if (button) action(button,async()=>{const order = await API.request('/orders/'+encodeURIComponent(button.dataset.orderPay)); paymentUI('order',order,'/orders/'+encodeURIComponent(order.id)+'/payment-check',refresh);});};
-    load('product-list',async()=>{products = list(await API.request('/products')); render();}); refresh(); bookingOptions('order-booking');
-  }
-  if (view === 'contact') {
-    load('contact-info',async node => {
-      const venue = await API.request('/venue');
-      node.innerHTML = '<article><h2>Đến sân</h2><p>'+E(venue.address)+'</p><p>'+E(venue.openingHours)+'</p></article><article><h2>Gọi hoặc gửi thư</h2><p><a href="tel:'+E(String(venue.phone).replace(/[^+0-9]/g,''))+'">'+E(venue.phone)+'</a></p><p><a href="mailto:'+E(venue.email)+'">'+E(venue.email)+'</a></p></article><article><h2>Kết nối</h2><p><a id="facebook-link" target="_blank" rel="noopener noreferrer">Facebook Sân Nhà</a></p><p><a href="complaint.html">Gửi phản ánh dịch vụ</a></p></article>';
-      const url = new URL(venue.facebookUrl); if (url.protocol==='https:' && /(^|\.)facebook\.com$/.test(url.hostname)) $('facebook-link').href = url.href;
-    });
-    bind('contact-form',async(data,form,result)=>{const response = await API.post('/contacts',data); form.reset(); result.textContent = response.message || 'Đã gửi lời nhắn. Nhân viên sẽ liên hệ theo thông tin bạn cung cấp.';});
-  }
-  if (view === 'complaint') {
-    const refresh = () => load('complaint-list',async node => {
-      const complaints = list(await API.request('/complaints/mine'));
-      node.innerHTML = complaints.length ? complaints.map(c=>'<article class="business-section"><h3>'+E(c.subject)+'</h3><p class="subtle">'+E(c.id)+' · '+App.date(c.createdAt)+' · '+state(c.status)+'</p><p class="preserve-lines">'+E(c.message)+'</p>'+(c.reply?'<blockquote class="preserve-lines">'+E(c.reply)+'</blockquote>':'<p class="hint">Đang chờ nhân viên phản hồi.</p>')+'</article>').join('') : '<p class="empty">Bạn chưa gửi phản ánh nào.</p>';
-    });
-    bind('complaint-form',async(data,form,result)=>{
-      const images = [...form.elements.images.files]; if (images.length>3) throw new Error('Chỉ đính kèm tối đa 3 ảnh.');
-      for (const image of images) if (!['image/jpeg','image/png','image/webp'].includes(image.type)||image.size>5*1024*1024) throw new Error('Ảnh cần có định dạng JPG, PNG hoặc WebP, không quá 5 MB.');
-      const attachments = [];
-      for (const image of images) {const body = new FormData(); body.append('file',image); const upload = await API.request('/uploads',{method:'POST',body}); attachments.push(upload.id);}
-      delete data.images; data.attachments = attachments; data.bookingId ||= null;
-      const response = await API.post('/complaints',data); form.reset(); result.textContent = 'Đã tiếp nhận phản ánh '+response.id+'.'; await refresh();
-    });
-    bookingOptions('complaint-booking'); refresh();
-  }
   function stateText(value) {return names[value]||value;}
   function receiptHTML(receipt) {
     return '<p>Mã chứng từ: '+E(receipt.id)+' · '+App.date(receipt.createdAt)+'</p><p>Khách: '+E(receipt.customerName)+'</p>'+table(['Nội dung','Số lượng','Đơn giá','Thành tiền'],list(receipt.lines).map(l=>[E(l.name),E(l.quantity),M(l.unitPrice),M(l.total)]))+'<p>Tổng thanh toán: <strong>'+M(receipt.total)+'</strong></p><p>Đã nhận: '+M(receipt.paidAmount)+' · Còn lại: '+M(receipt.balance)+'</p>';
