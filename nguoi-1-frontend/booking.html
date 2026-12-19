@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#164d36">
+<title>Đặt sân · Sân Nhà</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="vendor/qrcode.js" defer>
+</script>
+<script src="api.js" defer>
+</script>
+<script src="app.js?v=3" defer>
+</script>
+<script src="payment.js" defer>
+</script>
+<script src="booking.js" defer>
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung</a>
+<div id="navbar">
+</div>
+<main id="main" class="container">
+<div class="breadcrumb">
+<a href="index.html">Trang chủ</a>
+<span aria-hidden="true">/</span>
+<span>Đặt sân cầu lông</span>
+</div>
+<section class="page-heading hero-banner" aria-labelledby="hero-title">
+<div class="hero-copy">
+<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+<h1 id="hero-title">Đặt sân cầu lông</h1>
+<p>Chọn ngày và khung giờ để xem sân còn trống.</p>
+</div>
+<div class="hero-photo" role="img" aria-label="Minh họa không gian sân cầu lông trong nhà">
+</div>
+</section>
+<div class="layout">
+<div class="booking-main">
+<section class="panel filters" aria-labelledby="time-title">
+<div class="section-title">
+<h2 id="time-title">Bạn muốn chơi lúc nào?</h2>
+<span class="subtle">Chọn giờ trước khi chọn sân</span>
+</div>
+<form id="search-form">
+<div class="time-fields">
+<label>Ngày chơi<input type="date" id="play-date" required>
+</label>
+<label>Giờ vào sân<input type="time" id="start-time" value="18:00" step="60" required>
+</label>
+<label>Giờ trả sân<input type="time" id="end-time" value="20:00" step="60" required>
+</label>
+<button class="primary" type="submit">Tìm sân trống</button>
+</div>
+<div class="join-filter">
+<label class="check">
+<input type="checkbox" id="join-mode"> Ghép sân với người lạ</label>
+<span class="subtle">Tìm nhóm đang mở chỗ chơi chung</span>
+</div>
+<p class="error" id="search-error" role="alert">
+</p>
+</form>
+</section>
+<section class="court-section" aria-labelledby="courts-title">
+<div class="section-title">
+<div>
+<h2 id="courts-title">Chọn sân của bạn</h2>
+<p id="result-label" class="subtle">Đang tải danh sách sân…</p>
+</div>
+<span id="result-count">
+</span>
+</div>
+<div class="legend" aria-label="Trạng thái sân">
+<span>
+<i class="dot available">
+</i>Còn trống</span>
+<span>
+<i class="dot booked">
+</i>Đã đặt</span>
+<span>
+<i class="dot holding">
+</i>Đang giữ chỗ</span>
+<span>
+<i class="dot disabled">
+</i>Không ghép được</span>
+</div>
+<div id="court-grid" class="court-grid">
+</div>
+</section>
+<section class="panel" id="services-section" aria-labelledby="services-title">
+<div class="section-title">
+<div>
+<h2 id="services-title">Sẵn sàng cho buổi chơi</h2>
+<p class="subtle">Đặt trước nước uống, đồ ăn và dụng cụ.</p>
+</div>
+</div>
+<div id="services" class="services">
+</div>
+<p class="hint">Dịch vụ đặt trước được thu 100% cùng tiền cọc.</p>
+</section>
+</div>
+<aside class="summary panel" aria-labelledby="summary-title">
+<p class="eyebrow">LỊCH CHƠI CỦA BẠN</p>
+<h2 id="summary-title">Thông tin đặt sân</h2>
+<div id="selection-empty" class="empty">Chọn một sân để xem lịch chơi và tiền cọc.</div>
+<div id="selection-detail" hidden>
+<h3 id="chosen-court">
+</h3>
+<dl id="booking-detail">
+</dl>
+<label class="check" id="allow-join-wrap">
+<input type="checkbox" id="allow-join"> Cho phép người khác ghép sân</label>
+<div class="costs">
+<p>
+<span>Tiền thuê sân dự kiến</span>
+<b id="rental-fee">
+</b>
+</p>
+<p>
+<span>Cọc giữ sân</span>
+<b id="deposit-fee">
+</b>
+</p>
+<p>
+<span>Dịch vụ đặt trước</span>
+<b id="services-fee">
+</b>
+</p>
+<p class="total">
+<span>Thanh toán đặt cọc</span>
+<strong id="total-fee">
+</strong>
+</p>
+</div>
+<p class="hint">Tiền sân còn lại thanh toán tại quầy. Cọc được trừ khi quyết toán.</p>
+<button id="hold-button" class="primary wide">Giữ chỗ và tạo QR</button>
+</div>
+<p class="hint">Giữ chỗ tối đa 15 phút. Hệ thống tự giải phóng khi hết hạn.</p>
+</aside>
+</div>
+<section class="panel my-bookings">
+<div class="section-title">
+<h2>Lịch đặt của bạn</h2>
+<button class="text-button" id="refresh-button">Làm mới</button>
+</div>
+<div id="my-bookings">
+</div>
+</section>
+<footer>
+<div>
+<b>Sân Nhà<span>BADMINTON CLUB</span>
+</b>
+<p>Sân cầu lông trong nhà</p>
+</div>
+<div class="footer-links">
+<a href="#time-title">Đặt sân</a>
+<a href="#services-title">Dịch vụ</a>
+<a href="#my-bookings">Lịch đặt của bạn</a>
+</div>
+</footer>
+</main>
+<dialog id="payment-dialog" aria-labelledby="payment-title">
+<div class="dialog-head">
+<h2 id="payment-title">Thanh toán đặt cọc</h2>
+<button type="button" id="close-payment" aria-label="Đóng">×</button>
+</div>
+<p id="payment-status">
+</p>
+<div class="payment-layout">
+<div>
+<div id="qr">
+</div>
+<p class="hint">Người nhận: <strong>NGUYEN MINH QUAN</strong>
+<br>Số tài khoản: 9337042030</p>
+<p id="qr-note" class="hint">
+</p>
+<p class="hint">Nội dung chuyển khoản<br>
+<strong id="transfer-content">
+</strong>
+</p>
+</div>
+<div>
+<p class="subtle">Mã đặt sân</p>
+<h3 id="payment-code">
+</h3>
+<p class="timer" id="countdown">
+</p>
+<dl id="payment-detail">
+</dl>
+<p class="total">
+<span>Tổng đặt cọc</span>
+<strong id="payment-amount">
+</strong>
+</p>
+</div>
+</div>
+<div>
+<p class="hint">Chuyển đúng số tiền và nội dung. Lịch đặt được xác nhận sau khi hệ thống đối soát giao dịch.</p>
+<button class="primary wide" id="check-payment">Tôi đã chuyển khoản, kiểm tra giao dịch</button>
+</div>
+<p id="payment-error" class="error" role="alert">
+</p>
+<button class="text-button wide" id="cancel-hold">Hủy giữ chỗ</button>
+</dialog>
+<div id="toast" role="status" aria-live="polite">
+</div>
+</body>
+</html>

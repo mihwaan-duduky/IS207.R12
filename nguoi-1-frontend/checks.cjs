@@ -1,0 +1,60 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {CourtRules, API} = require('./api.js');
+const Payment = require('./payment.js');
+(async () => {
+  for (const [minutes, amount] of [[60,50000],[120,50000],[135,50000],[150,50000],[151,100000],[180,100000],[225,150000]]) assert.equal(CourtRules.deposit(minutes),amount);
+  for (const value of [0,-1,1.5,NaN]) assert.throws(()=>CourtRules.deposit(value));
+  assert.equal(CourtRules.overlap({start:1,end:2},{start:2,end:3}),false);
+  assert.equal(CourtRules.overlap({start:1,end:3},{start:2,end:4}),true);
+  assert.throws(()=>CourtRules.parseSlot('2030-02-30','18:00','20:00',0));
+  assert.throws(()=>CourtRules.parseSlot('2030-02-20','18:00','17:00',0));
+  assert.throws(()=>CourtRules.parseSlot('2030-02-20','18:00','25:00',0));
+  assert.equal(CourtRules.parseSlot('2030-02-20','18:00','20:00',0).minutes,120);
+  assert.equal(Payment.crc(Payment.original.slice(0,-4)),Payment.original.slice(-4));
+  const transaction = {total:150000,transferContent:'CL20300220001'};
+  const payload = Payment.payload(transaction);
+  assert.ok(payload.includes('5406150000'));
+  assert.ok(payload.includes('VQRQACZFK3540'));
+  assert.ok(payload.includes(transaction.transferContent));
+  assert.equal(payload.slice(-4),Payment.crc(payload.slice(0,-4)));
+  assert.equal(Payment.payload({...transaction,paymentQrPayload:payload}),payload);
+  assert.throws(()=>Payment.payload({...transaction,total:100000,paymentQrPayload:payload}));
+  assert.throws(()=>Payment.payload({...transaction,paymentQrPayload:payload.slice(0,-4)+'0000'}));
+  assert.throws(()=>Payment.payload({total:150000}));
+  assert.throws(()=>Payment.payload({total:-1,transferContent:'CL001'}));
+  let captured;
+  global.document = {cookie:'XSRF-TOKEN=csrf-test'};
+  global.fetch = async (url,options) => {captured={url,options};return new Response(JSON.stringify({status:'holding',id:'assertion-only'}),{headers:{'Content-Type':'application/json'}});};
+  assert.equal((await API.hold({requestId:'assertion-only'})).status,'holding');
+  assert.equal(captured.url,'/api/bookings/holds');
+  assert.equal(captured.options.credentials,'include');
+  assert.equal(captured.options.headers['X-XSRF-TOKEN'],'csrf-test');
+  assert.deepEqual(JSON.parse(captured.options.body),{requestId:'assertion-only'});
+  await API.slots({day:'2030-02-20',startTime:'18:00',endTime:'20:00',join:false,name:'must-not-send'});
+  assert.ok(!captured.url.includes('must-not-send'));
+  await API.checkPayment('CL/1'); assert.equal(captured.url,'/api/bookings/CL%2F1/payment-check');
+  const upload = new FormData(); upload.append('file',new Blob(['image']),'image.png');
+  await API.request('/uploads',{method:'POST',body:upload});
+  assert.equal(captured.options.body,upload); assert.ok(!captured.options.headers['Content-Type']);
+  global.fetch = async()=>new Response('null',{headers:{'Content-Type':'application/json'}});
+  assert.equal(await API.request('/memberships/mine'),null);
+  global.fetch = async()=>new Response(null,{status:204}); assert.equal(await API.request('/auth/logout',{method:'POST'}),null);
+  global.fetch = async()=>new Response('{"message":"Đăng nhập"}',{status:401,headers:{'Content-Type':'application/json'}});
+  await assert.rejects(API.mine(),error=>error.status===401);
+  global.fetch = async()=>new Response('<html>Not found</html>',{status:404}); await assert.rejects(API.services());
+  global.fetch = async()=>{throw new TypeError('network');}; await assert.rejects(API.services(),/Không kết nối/);
+  const pages = fs.readdirSync(__dirname).filter(f=>f.endsWith('.html'));
+  for (const file of pages) {
+    const html=fs.readFileSync(path.join(__dirname,file),'utf8');
+    assert.ok(!/demo|mô phỏng|thử nghiệm/i.test(html),file+' contains obsolete content');
+    for (const match of html.matchAll(/(?:src|href)="([^"#?]+)(?:[?#][^"]*)?"/g)) {
+      const target=match[1]; if (/^(https?:|mailto:|tel:)/.test(target)) continue;
+      assert.ok(fs.existsSync(path.join(__dirname,target)),file+' missing '+target);
+    }
+    const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]); assert.equal(ids.length,new Set(ids).size,file+' has duplicate IDs');
+  }
+  for (const file of ['api.js','booking.js','pages.js']) assert.ok(!/confirmDemo|SAMPLE-|badminton\.person1|mode:\s*["']demo/.test(fs.readFileSync(path.join(__dirname,file),'utf8')));
+  console.log('Passed: deposit boundaries, dates, VietQR recipient/amount/CRC, API errors/auth/uploads, '+pages.length+' pages and local links.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

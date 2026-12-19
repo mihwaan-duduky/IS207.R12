@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dịch vụ &amp; đơn hàng · Sân Nhà</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="order.css">
+  <script src="vendor/qrcode.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="payment.js" defer></script>
+  <script src="order.js" defer></script>
+</head>
+<body data-view="order">
+  <a class="skip" href="#main">Đến nội dung</a>
+  <div id="navbar"></div>
+
+  <main id="main" class="container order-page">
+    <header class="page-head">
+      <p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+      <h1>Dịch vụ &amp; đặt hàng</h1>
+      <p>Đặt trước nước uống, đồ ăn nhẹ và mua hoặc thuê dụng cụ cầu lông.</p>
+    </header>
+
+    <div class="order-layout">
+      <section class="order-catalog" aria-labelledby="catalog-heading">
+        <div class="order-filter-bar">
+          <div class="order-tabs" id="order-category-tabs" role="tablist" aria-label="Phân loại sản phẩm">
+            <button type="button" class="order-tab active" data-type-tab="">Tất cả</button>
+            <button type="button" class="order-tab" data-type-tab="food">Đồ ăn &amp; nước uống</button>
+            <button type="button" class="order-tab" data-type-tab="rental">Dụng cụ thuê</button>
+            <button type="button" class="order-tab" data-type-tab="sale">Dụng cụ bán</button>
+          </div>
+
+          <div class="section-actions order-search-row">
+            <label>
+              Tìm dịch vụ
+              <input id="product-search" type="search" placeholder="Nhập tên sản phẩm, vợt, cầu, nước...">
+            </label>
+            <label>
+              Loại
+              <select id="product-type">
+                <option value="">Tất cả</option>
+                <option value="food">Đồ ăn, nước uống</option>
+                <option value="rental">Dụng cụ cho thuê</option>
+                <option value="sale">Dụng cụ bán</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <h2 id="catalog-heading" class="order-section-title">Danh mục sản phẩm</h2>
+        <div id="product-list" class="order-product-grid" aria-live="polite"></div>
+      </section>
+
+      <aside class="summary order-summary" aria-labelledby="cart-heading">
+        <div class="order-cart-head">
+          <div>
+            <p class="eyebrow">GIỎ HÀNG</p>
+            <h2 id="cart-heading">Đơn hàng <span id="cart-count" class="order-count-pill">0</span></h2>
+          </div>
+          <button type="button" class="text-button" id="cart-clear" hidden>Xóa hết</button>
+        </div>
+
+        <form id="order-form" class="form-stack">
+          <div id="cart-lines" class="order-cart-lines"></div>
+
+          <p class="total order-total-row">
+            <span>Tổng tiền</span>
+            <strong id="cart-total">0 ₫</strong>
+          </p>
+
+          <label>
+            Gắn với lịch đặt sân
+            <select name="bookingId" id="order-booking">
+              <option value="">Nhận tại quầy</option>
+            </select>
+          </label>
+
+          <label>
+            Ghi chú
+            <textarea name="note" maxlength="500" placeholder="Ví dụ: giao ra sân 2 lúc 18:00..."></textarea>
+          </label>
+
+          <button class="primary wide" type="submit">Tạo đơn hàng</button>
+          <p class="error" role="alert" data-error></p>
+          <p role="status" data-result></p>
+        </form>
+      </aside>
+    </div>
+
+    <section class="business-section order-payment-panel" id="order-payment" hidden>
+      <div class="order-payment-head">
+        <div>
+          <p class="eyebrow">THANH TOÁN VIETQR</p>
+          <h2>Thanh toán đơn hàng</h2>
+          <p class="subtle">Quét mã QR hoặc chuyển khoản đúng số tiền và nội dung để hệ thống xác nhận.</p>
+        </div>
+        <div class="order-timer-box">
+          <span class="subtle">Hết hạn sau</span>
+          <strong id="order-timer">15:00</strong>
+        </div>
+      </div>
+
+      <div class="order-payment-body">
+        <div id="order-qr" aria-label="Mã QR thanh toán đơn hàng"></div>
+        <div class="order-payment-info">
+          <p id="order-transfer" class="order-transfer-detail"></p>
+          <div class="order-payment-actions">
+            <button class="primary" type="button" id="order-check">Kiểm tra thanh toán</button>
+            <button class="text-button" type="button" id="order-copy-content">Sao chép nội dung CK</button>
+          </div>
+          <p class="error" id="order-error" role="alert"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="business-section order-history-section">
+      <div class="order-history-head">
+        <div>
+          <h2>Đơn hàng của bạn</h2>
+          <p class="subtle">Theo dõi trạng thái đơn và mở lại mã QR cho đơn chưa thanh toán.</p>
+        </div>
+        <button type="button" class="text-button" id="order-refresh">↻ Làm mới</button>
+      </div>
+      <div id="order-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <b>Sân Nhà</b>
+      <nav aria-label="Liên kết cuối trang">
+        <a href="booking.html">Đặt sân</a>
+        <a href="history.html">Lịch sử giao dịch</a>
+        <a href="contact.html">Liên hệ</a>
+      </nav>
+      <p>Sân cầu lông trong nhà</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

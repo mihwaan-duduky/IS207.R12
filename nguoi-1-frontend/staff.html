@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quản lý tại quầy · Sân Nhà</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="staff.css">
+  <script src="vendor/qrcode.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="payment.js" defer></script>
+  <script src="staff.js" defer></script>
+</head>
+<body data-view="staff">
+  <a class="skip" href="#main">Đến nội dung</a>
+  <div id="navbar"></div>
+
+  <main id="main" class="container staff-page">
+    <header class="page-head">
+      <div class="staff-header-row">
+        <div>
+          <p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+          <h1>Quản lý tại quầy</h1>
+          <p>Đặt sân tại chỗ, chọn dịch vụ &amp; hoàn trả dụng cụ, bán dụng cụ, nhập hàng, doanh thu và xử lý phản ánh.</p>
+        </div>
+        <div id="staff-identity" class="staff-badge" aria-live="polite"></div>
+      </div>
+    </header>
+
+    <div id="staff-access" role="status">Đang kiểm tra quyền truy cập…</div>
+
+    <section id="staff-content" hidden>
+      <nav class="staff-tabs" aria-label="Nghiệp vụ tại quầy">
+        <a href="#bookings">Lịch sân &amp; Check-in</a>
+        <a href="#walkin">Đặt sân tại quầy</a>
+        <a href="#services">Dịch vụ &amp; quyết toán</a>
+        <a href="#returns">Trả dụng cụ</a>
+        <a href="#sales">Bán dụng cụ</a>
+        <a href="#stock">Nhập hàng &amp; tồn kho</a>
+        <a href="#revenue">Doanh thu</a>
+        <a href="#complaints">Phản ánh</a>
+      </nav>
+
+      <!-- 1. LỊCH SÂN & CHECK-IN -->
+      <section data-staff="bookings">
+        <div class="staff-panel-head">
+          <div>
+            <h2>Lịch đặt sân trong ngày</h2>
+            <p>Theo dõi lịch khách đã đặt, check-in nhận sân, xác nhận cọc hoặc chuyển sang gọi dịch vụ &amp; quyết toán.</p>
+          </div>
+          <button type="button" class="staff-mini-btn" id="staff-bookings-reload">↻ Làm mới</button>
+        </div>
+
+        <div id="staff-kpi" class="staff-kpi-grid" aria-live="polite"></div>
+
+        <div class="staff-card">
+          <form id="staff-bookings-filter" class="staff-filter-bar">
+            <label>
+              Ngày xem
+              <input name="day" type="date" required>
+            </label>
+            <label>
+              Lọc trạng thái
+              <select name="statusFilter" id="staff-status-filter">
+                <option value="">Tất cả trạng thái</option>
+                <option value="holding">Đang giữ chỗ (vàng)</option>
+                <option value="booked">Đã đặt (đỏ)</option>
+                <option value="Đang chơi">Đang chơi (đỏ)</option>
+                <option value="completed">Hoàn tất</option>
+                <option value="cancelled">Đã hủy</option>
+                <option value="expired">Hết hạn</option>
+              </select>
+            </label>
+            <label>
+              Tìm kiếm
+              <input name="keyword" id="staff-booking-search" type="search" placeholder="Tên khách, sân, mã lịch...">
+            </label>
+            <button class="primary" type="submit">Xem lịch</button>
+          </form>
+          <p class="error" role="alert" id="staff-bookings-error"></p>
+          <div id="staff-bookings"></div>
+          <div id="staff-booking-payment" class="staff-payment-box" hidden></div>
+        </div>
+      </section>
+
+      <!-- 2. ĐẶT SÂN TẠI QUẦY -->
+      <section data-staff="walkin" hidden>
+        <div class="staff-panel-head">
+          <div>
+            <h2>Đặt sân cho khách tại quầy</h2>
+            <p>Kiểm tra sân trống theo màu (xanh: trống, đỏ: đã đặt/đang chơi kèm giờ trả, vàng: giữ chỗ) cho khách vào chơi ngay hoặc giữ chỗ trước.</p>
+          </div>
+        </div>
+
+        <div class="staff-two-col">
+          <div class="staff-card">
+            <h3>1. Chọn khung giờ &amp; sân</h3>
+            <form id="walkin-search-form" class="staff-filter-bar">
+              <label>
+                Ngày chơi
+                <input name="day" id="walkin-day" type="date" required>
+              </label>
+              <label>
+                Giờ vào
+                <input name="startTime" id="walkin-start" type="time" value="18:00" step="60" required>
+              </label>
+              <label>
+                Giờ trả
+                <input name="endTime" id="walkin-end" type="time" value="20:00" step="60" required>
+              </label>
+              <button type="submit" class="primary" id="walkin-search">Kiểm tra sân trống</button>
+            </form>
+
+            <div class="legend" aria-label="Chú thích màu sân">
+              <span><i class="dot available"></i>Còn trống (Xanh)</span>
+              <span><i class="dot booked"></i>Có người chơi / đã đặt (Đỏ)</span>
+              <span><i class="dot holding"></i>Đang giữ chỗ 15p (Vàng)</span>
+              <span><i class="dot disabled"></i>Bảo trì (Xám)</span>
+            </div>
+
+            <p id="walkin-grid-status" class="staff-note-muted">Chọn ngày, giờ vào và giờ trả rồi bấm “Kiểm tra sân trống”.</p>
+            <div id="walkin-court-grid" class="court-grid staff-court-grid" aria-live="polite"></div>
+          </div>
+
+          <div class="staff-card">
+            <h3>2. Thông tin khách &amp; hình thức</h3>
+            <form id="walkin-form" class="form-stack">
+              <label>
+                Tên khách hàng
+                <input name="customerName" type="text" maxlength="80" required placeholder="Nguyễn Văn A">
+              </label>
+              <label>
+                Số điện thoại
+                <input name="phone" type="tel" pattern="[0-9+ ()-]{9,16}" required placeholder="0901 234 567">
+              </label>
+              <label>
+                Sân đã chọn
+                <select name="courtId" id="walkin-court" required>
+                  <option value="">Chọn ngày giờ rồi bấm kiểm tra sân</option>
+                </select>
+              </label>
+              <label>
+                Hình thức thuê sân
+                <select name="arrival" id="walkin-arrival">
+                  <option value="now">Khách thuê và vào chơi luôn</option>
+                  <option value="reservation">Khách tới đặt trước giữ chỗ (15 phút)</option>
+                </select>
+              </label>
+              <div id="walkin-estimate" class="staff-preview-box"></div>
+              <button class="primary wide" type="submit">Tạo lịch tại quầy</button>
+              <p class="error" role="alert" data-error></p>
+              <p role="status" data-result></p>
+            </form>
+            <div id="walkin-payment" class="staff-payment-box" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CHỌN DỊCH VỤ & QUYẾT TOÁN -->
+      <section data-staff="services" hidden>
+        <div class="staff-panel-head">
+          <div>
+            <h2>Chọn dịch vụ &amp; quyết toán tại quầy</h2>
+            <p>Đồ ăn/uống sẽ trừ tồn kho theo số lượng đặt; dụng cụ thuê sẽ tạm trừ và hoàn kho khi khách trả sân.</p>
+          </div>
+        </div>
+
+        <div class="staff-card">
+          <h3>Tra cứu lịch đặt sân</h3>
+          <form id="settlement-find" class="staff-filter-bar">
+            <label>
+              Chọn nhanh lịch hôm nay
+              <select id="settlement-quick-pick">
+                <option value="">— Chọn lịch đang hoạt động —</option>
+              </select>
+            </label>
+            <label>
+              Hoặc nhập mã đặt sân
+              <input name="bookingId" id="settlement-find-id" type="text" required placeholder="VD: 12">
+            </label>
+            <button class="primary" type="submit">Xem chi tiết</button>
+          </form>
+          <p class="error" role="alert" data-error></p>
+          <p role="status" data-result></p>
+          <div id="settlement-detail"></div>
+        </div>
+
+        <div class="staff-two-col">
+          <div class="staff-card">
+            <h3>Thêm dịch vụ cho khách</h3>
+            <form id="staff-service-form" class="form-stack">
+              <label>
+                Mã đặt sân
+                <input name="bookingId" id="staff-service-booking-id" type="text" required placeholder="Mã lịch đặt sân">
+              </label>
+              <label>
+                Dịch vụ (ăn uống / thuê dụng cụ / bán)
+                <select name="serviceId" id="staff-service-id" required></select>
+              </label>
+              <label>
+                Số lượng
+                <input name="quantity" id="staff-service-qty" type="number" min="1" max="999" step="1" value="1" required>
+              </label>
+              <div id="staff-service-preview" class="staff-preview-box"></div>
+              <button class="primary" type="submit">Thêm dịch vụ &amp; trừ kho</button>
+              <p class="error" role="alert" data-error></p>
+              <p role="status" data-result></p>
+            </form>
+          </div>
+
+          <div class="staff-card">
+            <h3>Quyết toán khi khách trả sân</h3>
+            <form id="settlement-form" class="form-stack">
+              <label>
+                Mã đặt sân
+                <input name="bookingId" id="settlement-booking-id" type="text" required placeholder="Mã lịch đặt sân">
+              </label>
+              <label>
+                Hình thức thanh toán phần còn lại
+                <select name="paymentMethod">
+                  <option value="cash">Tiền mặt</option>
+                  <option value="transfer">Chuyển khoản VietQR</option>
+                </select>
+              </label>
+              <div id="settlement-preview" class="staff-preview-box"></div>
+              <button type="button" id="settlement-quote" class="staff-mini-btn">Tính tiền trước khi thu</button>
+              <label class="check">
+                <input name="confirmed" type="checkbox" required>
+                Đã kiểm tra số tiền khách cần thanh toán
+              </label>
+              <button class="primary" type="submit">Hoàn tất quyết toán</button>
+              <p class="error" role="alert" data-error></p>
+              <p role="status" data-result></p>
+            </form>
+            <div id="settlement-payment" class="staff-payment-box" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TRẢ DỤNG CỤ THUÊ -->
+      <section data-staff="returns" hidden>
+        <div class="staff-panel-head">
+          <div>
+            <h2>Hoàn trả dụng cụ đang cho thuê</h2>
+            <p>Khi khách trả vợt, giày hoặc thiết bị thuê, ghi nhận số lượng trả bình thường để cộng lại tồn kho khả dụng (đồ hư hỏng không cộng lại kho).</p>
+          </div>
+          <button type="button" class="staff-mini-btn" id="returns-reload">↻ Làm mới</button>
+        </div>
+
+        <div class="staff-two-col">
+          <div class="staff-card">
+            <h3>Danh sách dụng cụ chưa trả</h3>
+            <div id="rental-list"></div>
+          </div>
+
+          <div class="staff-card">
+            <h3>Ghi nhận trả dụng cụ</h3>
+            <form id="return-form" class="form-stack">
+              <label>
+                Mã phiếu thuê
+                <input name="rentalId" id="return-rental-id" type="text" required placeholder="Bấm 'Chọn trả' ở bảng bên">
+              </label>
+              <label>
+                Số lượng trả
+                <input name="quantity" id="return-quantity" type="number" min="1" step="1" value="1" required>
+              </label>
+              <label>
+                Tình trạng dụng cụ
+                <select name="condition">
+                  <option value="good">Bình thường (cộng lại tồn kho)</option>
+                  <option value="damaged">Hư hỏng / cần kiểm tra (không cộng kho)</option>
+                </select>
+              </label>
+              <label>
+                Ghi chú
+                <textarea name="note" maxlength="500" placeholder="Ghi chú tình trạng khi nhận lại (nếu có)..."></textarea>
+              </label>
+              <button class="primary" type="submit">Xác nhận trả dụng cụ</button>
+              <p class="error" role="alert" data-error></p>
+              <p role="status" data-result></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. BÁN DỤNG CỤ -->
+      <section data-staff="sales" hidden>
+        <div class="staff-panel-head">
+          <div>
+            <h2>Bán dụng cụ cầu lông tại quầy</h2>
+            <p>Chọn các món khách mua (áo quần, vợt, ống cầu, vớ, giày…), tạo hóa đơn trừ tồn kho, in hóa đơn và in mã QR nếu khách chuyển khoản.</p>
+          </div>
+        </div>
+
+        <div class="staff-two-col">
+          <div class="staff-card">
+            <h3>Tạo hóa đơn bán hàng</h3>
+            <form id="sale-form" class="form-stack">
+              <label>
+                Tên khách hàng
+                <input name="customerName" type="text" maxlength="80" required placeholder="Khách lẻ / Tên khách">
+              </label>
+
+              <div id="sale-items" class="staff-line-items"></div>
+              <button type="button" class="staff-mini-btn" id="sale-add-row">+ Thêm mặt hàng</button>
+
+              <div class="staff-total-bar">
+                <span>Tổng tiền tạm tính</span>
+                <strong id="sale-total">0 ₫</strong>
+              </div>
+
+              <label>
+                Hình thức thanh toán
+                <select name="paymentMethod">
+                  <option value="cash">Tiền mặt</option>
+                  <option value="transfer">Chuyển khoản VietQR</option>
+                </select>
+              </label>
+              <button class="primary" type="submit">Tạo hóa đơn &amp; trừ tồn kho</button>
+              <p class="error" role="alert" data-error></p>
+              <p role="status" data-result></p>
+            </form>
+          </div>
+
+          <div class="staff-card">
+            <h3>Hóa đơn &amp; mã QR</h3>
+            <div id="sale-detail"><p class="empty">Chưa có hóa đơn nào được tạo trong phiên này.</p></div>
+            <div id="sale-payment" class="staff-payment-box" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. NHẬP HÀNG & TỒN KHO -->
+      <section data-staff="stock" hidden>
+        <div class="staff-panel-head">
+          <div>
+            <h2>Nhập hàng &amp; quản lý tồn kho</h2>
+            <p>Tạo phiếu nhập để cộng tồn kho theo từng mặt hàng và in phiếu nhập hàng để lưu trữ.</p>
+          </div>
+          <button type="button" class="staff-mini-btn" id="stock-reload">↻ Làm mới</button>
+        </div>
+
+        <div class="staff-two-col">
+          <div class="staff-card">
+            <h3>Tạo phiếu nhập hàng</h3>
+            <form id="stock-form" class="form-stack">
+              <div class="form-row">
+                <label>
+                  Nhà cung cấp
+                  <input name="supplier" type="text" maxlength="150" required placeholder="Tên nhà cung cấp">
+                </label>
+                <label>
+                  Số chứng từ
+                  <input name="reference" type="text" maxlength="100" required placeholder="VD: PN-2026-001">
+                </label>
+              </div>
+
+              <div id="stock-items" class="staff-line-items"></div>
+              <button type="button" class="staff-mini-btn" id="stock-add-row">+ Thêm mặt hàng</button>
+
+              <div class="staff-total-bar">
+                <span>Tổng giá trị nhập</span>
+                <strong id="stock-total">0 ₫</strong>
+              </div>
+
+              <button class="primary" type="submit">Lưu phiếu nhập &amp; cộng kho</button>
+              <p class="error" role="alert" data-error></p>
+              <p role="status" data-result></p>
+            </form>
+          </div>
+
+          <div class="staff-card">
+            <h3>Phiếu nhập vừa tạo</h3>
+            <div id="stock-receipt-detail"><p class="empty">Sau khi lưu phiếu nhập, bạn có thể xem và in phiếu tại đây.</p></div>
+          </div>
+        </div>
+
+        <div class="staff-card">
+          <h3>Tồn kho hiện tại</h3>
+          <div id="inventory-list"></div>
+        </div>
+
+        <div class="staff-card">
+          <h3>Lịch sử phiếu nhập gần đây</h3>
+          <div id="stock-receipts-history"></div>
+        </div>
+      </section>
+
+      <!-- 7. DOANH THU -->
+      <section data-staff="revenue" hidden>
+        <div class="staff-panel-head">
+          <div>
+            <h2>Kiểm tra &amp; in phiếu doanh thu</h2>
+            <p>Tổng hợp thực thu theo ngày giao dịch: tiền cọc khách trả trong ngày, tiền sân còn lại, dịch vụ, bán dụng cụ, hội viên và hoàn tiền.</p>
+          </div>
+        </div>
+
+        <div class="staff-card">
+          <div class="staff-quick-ranges">
+            <button type="button" class="staff-mini-btn" data-range="today">Hôm nay</button>
+            <button type="button" class="staff-mini-btn" data-range="7days">7 ngày qua</button>
+            <button type="button" class="staff-mini-btn" data-range="month">Tháng này</button>
+          </div>
+
+          <form id="revenue-form" class="staff-filter-bar">
+            <label>
+              Từ ngày
+              <input name="from" type="date" required>
+            </label>
+            <label>
+              Đến ngày
+              <input name="to" type="date" required>
+            </label>
+            <button class="primary" type="submit">Xem báo cáo</button>
+            <button type="button" class="staff-mini-btn" id="print-report" disabled>In phiếu doanh thu</button>
+          </form>
+          <p class="error" role="alert" data-error></p>
+          <p role="status" data-result></p>
+
+          <div id="revenue-kpis" class="staff-kpi-grid"></div>
+          <div id="revenue-report"></div>
+        </div>
+      </section>
+
+      <!-- 8. PHẢN ÁNH KHÁCH HÀNG -->
+      <section data-staff="complaints" hidden>
+        <div class="staff-panel-head">
+          <div>
+            <h2>Phản ánh &amp; khiếu nại khách hàng</h2>
+            <p>Xem danh sách khiếu nại, cập nhật tiến độ và gửi phản hồi chính thức từ Sân Nhà.</p>
+          </div>
+          <button type="button" class="staff-mini-btn" id="complaints-reload">↻ Làm mới</button>
+        </div>
+
+        <div class="staff-two-col">
+          <div class="staff-card">
+            <h3>Danh sách phản ánh</h3>
+            <div id="staff-complaints"></div>
+          </div>
+
+          <div class="staff-card">
+            <h3>Gửi phản hồi</h3>
+            <form id="reply-form" class="form-stack">
+              <label>
+                Mã phản ánh
+                <input name="id" id="reply-complaint-id" type="text" required placeholder="Bấm 'Phản hồi' ở bảng bên">
+              </label>
+              <label>
+                Nội dung phản hồi
+                <textarea name="reply" id="reply-message" required maxlength="5000" placeholder="Nhập phản hồi xử lý cho khách hàng..."></textarea>
+              </label>
+              <label>
+                Trạng thái xử lý
+                <select name="status">
+                  <option value="processing">Đang xử lý</option>
+                  <option value="resolved">Đã giải quyết</option>
+                </select>
+              </label>
+              <button class="primary" type="submit">Gửi phản hồi</button>
+              <p class="error" role="alert" data-error></p>
+              <p role="status" data-result></p>
+            </form>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <b>Sân Nhà</b>
+      <nav aria-label="Liên kết cuối trang">
+        <a href="booking.html">Đặt sân</a>
+        <a href="history.html">Lịch sử giao dịch</a>
+        <a href="contact.html">Liên hệ</a>
+      </nav>
+      <p>Sân cầu lông trong nhà</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

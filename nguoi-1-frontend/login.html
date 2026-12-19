@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng nhập · Sân Nhà</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="vendor/qrcode.js" defer>
+</script>
+<script src="api.js" defer>
+</script>
+<script src="app.js?v=3" defer>
+</script>
+<script src="payment.js" defer>
+</script>
+<script src="pages.js" defer>
+</script>
+</head>
+<body data-view="login">
+<a class="skip" href="#main">Đến nội dung</a>
+<div id="navbar">
+</div>
+<main id="main" class="container">
+<header class="page-head">
+<p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+<h1>Đăng nhập</h1>
+<p>Đăng nhập để đặt sân, theo dõi lịch chơi và quản lý giao dịch.</p>
+</header>
+<div class="auth-wrap">
+<form id="login-form" class="form-stack">
+<label>Email<input name="email" type="email" autocomplete="username" maxlength="254" required>
+</label>
+<label>Mật khẩu<input name="password" type="password" autocomplete="current-password" maxlength="128" required>
+</label>
+<button class="primary" type="submit">Đăng nhập</button>
+<p class="error" role="alert" data-error>
+</p>
+<p role="status" data-result>
+</p>
+</form>
+<p class="auth-switch">Chưa có tài khoản? <a href="register.html">Đăng ký tài khoản</a>
+</p>
+</div>
+</main>
+<footer class="site-footer">
+<div class="container footer-inner">
+<b>Sân Nhà</b>
+<nav aria-label="Liên kết cuối trang">
+<a href="booking.html">Đặt sân</a>
+<a href="history.html">Lịch sử giao dịch</a>
+<a href="contact.html">Liên hệ</a>
+</nav>
+<p>Sân cầu lông trong nhà</p>
+</div>
+</footer>
+<div id="toast" role="status" aria-live="polite">
+</div>
+</body>
+</html>

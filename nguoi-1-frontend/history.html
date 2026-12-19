@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Lịch sử đặt sân | Sân Nhà</title>
+
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="history.css">
+
+  <script src="vendor/qrcode.js" defer></script>
+  <script src="api.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="payment.js" defer></script>
+  <script src="pages.js" defer></script>
+  <script src="history.js" defer></script>
+</head>
+
+<body data-view="history">
+
+  <a class="skip" href="#main">Đến nội dung</a>
+
+  <div id="navbar"></div>
+
+  <main id="main" class="container history-page">
+
+    <!-- PAGE HEADER -->
+    <section class="history-hero">
+      <div class="history-hero-content">
+        <span class="history-eyebrow">
+          SÂN NHÀ BADMINTON CLUB
+        </span>
+
+        <h1>Lịch sử đặt sân</h1>
+
+        <p>
+          Quản lý các lịch chơi, theo dõi thanh toán và
+          thực hiện các thao tác đổi hoặc hủy sân của bạn.
+        </p>
+
+        <a href="booking.html" class="history-book-btn">
+          <span>＋</span> Đặt sân mới
+        </a>
+      </div>
+
+      <div class="history-hero-icon" aria-hidden="true">
+        <span>🏸</span>
+      </div>
+    </section>
+
+    <!-- INFORMATION CARDS -->
+    <section class="history-info-grid">
+
+      <article class="history-info-card">
+        <div class="history-info-icon icon-holding">◷</div>
+        <div>
+          <h3>Đang giữ chỗ</h3>
+          <p>Lịch đang chờ hoàn tất thanh toán.</p>
+        </div>
+      </article>
+
+      <article class="history-info-card">
+        <div class="history-info-icon icon-booked">✓</div>
+        <div>
+          <h3>Đã đặt sân</h3>
+          <p>Lịch đã được xác nhận thành công.</p>
+        </div>
+      </article>
+
+      <article class="history-info-card">
+        <div class="history-info-icon icon-completed">★</div>
+        <div>
+          <h3>Hoàn tất</h3>
+          <p>Bạn đã hoàn thành lượt chơi.</p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- HISTORY CONTENT -->
+    <section class="history-panel">
+
+      <div class="history-panel-header">
+        <div>
+          <span class="history-section-label">QUẢN LÝ ĐẶT SÂN</span>
+          <h2>Lịch sử của tôi</h2>
+          <p>Danh sách các lượt đặt sân của tài khoản.</p>
+        </div>
+
+        <button
+          type="button"
+          class="history-refresh-btn"
+          data-reload>
+          ↻ Làm mới
+        </button>
+      </div>
+
+      <div class="history-toolbar">
+
+        <div class="history-filter">
+          <label for="history-status">Trạng thái đặt sân</label>
+
+          <select id="history-status">
+            <option value="">Tất cả trạng thái</option>
+            <option value="holding">Đang giữ chỗ</option>
+            <option value="booked">Đã đặt</option>
+            <option value="completed">Đã hoàn tất</option>
+            <option value="cancelled">Đã hủy</option>
+          </select>
+        </div>
+
+        <div class="history-policy-note">
+          <span>ⓘ</span>
+          <p>
+            Bạn có thể hủy sân trước giờ chơi.
+            Chính sách hoàn cọc phụ thuộc vào thời điểm hủy.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- JavaScript renders booking history here -->
+      <div
+        id="history-list"
+        class="business-section history-list"
+        aria-live="polite">
+        <div class="history-loading">
+          Đang tải lịch sử đặt sân...
+        </div>
+      </div>
+
+    </section>
+
+    <!-- CANCELLATION POLICY -->
+    <section class="history-policy">
+
+      <div class="history-policy-heading">
+        <span>📋</span>
+        <div>
+          <h2>Chính sách hủy sân</h2>
+          <p>Vui lòng kiểm tra điều kiện trước khi xác nhận hủy.</p>
+        </div>
+      </div>
+
+      <div class="history-policy-grid">
+
+        <article class="policy-item policy-refund">
+          <span class="policy-time">Từ 2 giờ trở lên</span>
+          <strong>Hoàn cọc 100%</strong>
+          <p>
+            Khoản tiền cọc được hoàn hoặc bảo lưu
+            theo phương thức bạn lựa chọn.
+          </p>
+        </article>
+
+        <article class="policy-item policy-no-refund">
+          <span class="policy-time">Dưới 2 giờ</span>
+          <strong>Không hoàn cọc</strong>
+          <p>
+            Khoản tiền cọc sẽ bị khấu trừ theo
+            chính sách hủy đặt sân.
+          </p>
+        </article>
+
+      </div>
+
+      <p class="history-policy-footnote">
+        * Điều kiện hoàn cọc cuối cùng được xác định
+        bởi hệ thống khi gửi yêu cầu hủy.
+      </p>
+
+    </section>
+
+    <!-- RESCHEDULE DIALOG -->
+    <dialog id="reschedule-dialog" class="history-dialog">
+
+      <div class="dialog-head">
+        <div>
+          <span class="history-section-label">THAY ĐỔI LỊCH</span>
+          <h2>Đổi lịch chơi</h2>
+        </div>
+
+        <button
+          type="button"
+          data-close="reschedule-dialog"
+          aria-label="Đóng">
+          ×
+        </button>
+      </div>
+
+      <p class="dialog-description">
+        Chọn ngày và khung giờ mới phù hợp với lịch của bạn.
+      </p>
+
+      <form id="reschedule-form" class="form-stack">
+
+        <input type="hidden" name="id">
+
+        <label>
+          Ngày chơi mới
+          <input name="day" type="date" required>
+        </label>
+
+        <label>
+          Giờ vào sân
+          <input name="startTime" type="time" required>
+        </label>
+
+        <label>
+          Giờ trả sân
+          <input name="endTime" type="time" required>
+        </label>
+
+        <button class="primary" type="submit">
+          Xác nhận đổi lịch
+        </button>
+
+        <p class="error" role="alert" data-error></p>
+        <p role="status" data-result></p>
+
+      </form>
+
+    </dialog>
+
+    <!-- CANCEL DIALOG -->
+    <dialog id="cancel-dialog" class="history-dialog">
+
+      <div class="dialog-head">
+        <div>
+          <span class="history-section-label">HỦY ĐẶT SÂN</span>
+          <h2>Xác nhận hủy sân</h2>
+        </div>
+
+        <button
+          type="button"
+          data-close="cancel-dialog"
+          aria-label="Đóng">
+          ×
+        </button>
+      </div>
+
+      <div class="cancel-warning">
+        <span>!</span>
+        <p>
+          Vui lòng kiểm tra khoản tiền cọc dự kiến
+          trước khi xác nhận hủy lịch.
+        </p>
+      </div>
+
+      <div id="cancel-preview" class="cancel-preview"></div>
+
+      <form id="cancel-form" class="form-stack">
+
+        <input type="hidden" name="id">
+
+        <label>
+          Lý do hủy sân
+          <textarea
+            name="reason"
+            required
+            maxlength="500"
+            placeholder="Nhập lý do bạn muốn hủy lịch..."></textarea>
+        </label>
+
+        <label>
+          Phương thức nhận lại tiền cọc
+          <select name="refundMethod">
+            <option value="balance">
+              Bảo lưu vào số dư tài khoản
+            </option>
+            <option value="bank">
+              Hoàn về tài khoản ngân hàng
+            </option>
+          </select>
+        </label>
+
+        <label>
+          Thông tin tài khoản ngân hàng
+          <textarea
+            name="bankDetails"
+            maxlength="300"
+            placeholder="Ngân hàng, số tài khoản, chủ tài khoản"></textarea>
+          <small>
+            Chỉ cần nhập khi chọn phương thức hoàn về ngân hàng.
+          </small>
+        </label>
+
+        <button class="history-cancel-submit" type="submit">
+          Xác nhận hủy sân
+        </button>
+
+        <p class="error" role="alert" data-error></p>
+        <p role="status" data-result></p>
+
+      </form>
+
+    </dialog>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <b>Sân Nhà</b>
+
+      <nav aria-label="Liên kết cuối trang">
+        <a href="booking.html">Đặt sân</a>
+        <a href="history.html">Lịch sử giao dịch</a>
+        <a href="membership.html">Thành viên</a>
+        <a href="contact.html">Liên hệ</a>
+      </nav>
+
+      <p>Sân cầu lông trong nhà</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

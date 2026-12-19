@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Liên hệ Sân Nhà · Sân Nhà</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="contact.css">
+  <script src="api.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="contact.js" defer></script>
+</head>
+<body data-view="contact">
+  <a class="skip" href="#main">Đến nội dung</a>
+  <div id="navbar"></div>
+
+  <main id="main" class="container contact-page">
+    <header class="page-head">
+      <p class="eyebrow">SÂN NHÀ BADMINTON CLUB</p>
+      <h1>Thông tin liên hệ</h1>
+      <p>Hotline, email, fanpage Facebook và kênh tiếp nhận lời nhắn hỗ trợ đặt sân.</p>
+    </header>
+
+    <div id="contact-info" class="contact-cards" aria-live="polite"></div>
+
+    <div class="contact-layout">
+      <section class="contact-form-card" aria-labelledby="contact-form-heading">
+        <p class="eyebrow">GỬI YÊU CẦU HỖ TRỢ</p>
+        <h2 id="contact-form-heading">Gửi lời nhắn trực tiếp</h2>
+        <p class="subtle">Nhân viên quầy sẽ phản hồi qua số điện thoại hoặc email bạn cung cấp.</p>
+
+        <form id="contact-form" class="form-stack">
+          <label>
+            Họ và tên
+            <input name="fullName" type="text" maxlength="80" required placeholder="Nguyễn Văn A">
+          </label>
+          <div class="form-row">
+            <label>
+              Email
+              <input name="email" type="email" maxlength="254" required placeholder="ten@email.com">
+            </label>
+            <label>
+              Số điện thoại
+              <input name="phone" type="tel" pattern="[0-9+ ()-]{9,16}" required placeholder="0901 234 567">
+            </label>
+          </div>
+          <label>
+            Nội dung
+            <textarea name="message" required minlength="10" maxlength="3000" placeholder="Nội dung cần tư vấn lịch sân, đặt giải đấu, hội viên..."></textarea>
+          </label>
+          <button class="primary" type="submit">Gửi liên hệ</button>
+          <p class="error" role="alert" data-error></p>
+          <p role="status" data-result></p>
+        </form>
+      </section>
+
+      <aside class="contact-side-card">
+        <h3>Hỗ trợ nhanh</h3>
+        <ul class="contact-notes">
+          <li>Đặt sân giờ cao điểm hoặc tổ chức giải giao lưu theo nhóm.</li>
+          <li>Trao đổi về gói hội viên Basic / VIP / Pro và quyền lợi ưu đãi.</li>
+          <li>Cần phản ánh về mặt sân, dụng cụ hoặc đối soát thanh toán? Hãy dùng mục <a href="complaint.html">Báo cáo khiếu nại</a> để theo dõi trạng thái xử lý.</li>
+        </ul>
+        <div class="contact-side-actions">
+          <a class="primary link-button" href="booking.html">Đặt sân ngay</a>
+          <a class="text-button" href="complaint.html">Gửi khiếu nại →</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <b>Sân Nhà</b>
+      <nav aria-label="Liên kết cuối trang">
+        <a href="booking.html">Đặt sân</a>
+        <a href="history.html">Lịch sử giao dịch</a>
+        <a href="contact.html">Liên hệ</a>
+      </nav>
+      <p>Sân cầu lông trong nhà</p>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
